@@ -1,0 +1,49 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+pip-wheel-metadata/
+
+# --- Test / lint / coverage caches ---
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+ENV/
+
+# --- PyCharm / IntelliJ ---
+.idea/
+*.iml
+
+# --- OS junk ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Model weights / caches (large binaries) ---
+*.safetensors
+pytorch_model.bin
+*.onnx
+.cache/
+src/skald_engine/models/**/__pycache__/
+
+# --- SQLite data ---
+*.db
+*.db-journal
+*.sqlite3
+*.before_*.db
+
+src/skald_engine/models/*
