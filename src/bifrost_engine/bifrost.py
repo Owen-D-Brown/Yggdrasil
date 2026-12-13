@@ -2,6 +2,7 @@ import json
 import sqlite3
 import sys
 import unicodedata
+from contextlib import closing
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -36,8 +37,7 @@ class Article:
         return unicodedata.normalize("NFKC", f"{self.title} {content}")
 
 
-def load_articles(database: str | Path = DATABASE, limit: int | None = None):
-    with sqlite3.connect(database) as connection:
+def load_articles(connection, limit: int | None = None):
         connection.row_factory = sqlite3.Row
         rows = connection.execute(
             """
@@ -61,14 +61,14 @@ def load_articles(database: str | Path = DATABASE, limit: int | None = None):
             )
 
 
-def run(database: str | Path = DATABASE, limit: int | None = 15):
+def run(database: str | Path = DATABASE, limit: int | None = 100):
     runatal = Runatal()
     skald = Skald()
     midgard = Midgard()
     odin = Odin()
 
     with sqlite3.connect(database) as connection:
-        for article in load_articles(database, limit):
+        for article in load_articles(connection, limit):
 
             matches = runatal.find(article.text())
             predictions = skald.predict(article.text()) 
@@ -198,6 +198,37 @@ def print_result(article: Article, nodes: dict[int, Any], judgments: list[Any] |
             print(f"      reason: {', '.join(judgment.reason) or '-'}")
             for line in evidence_lines(judgment):
                 print(f"      {line}")
+def get_articles():
+    with closing(sqlite3.connect(DATABASE)) as connection:
+        connection.row_factory = sqlite3.Row
+
+        articles = []
+        for row in connection.execute("SELECT * FROM articles_labeled WHERE labels IS NOT NULL ORDER BY id"):
+            article = dict(row)
+            article["labels"] = json.loads(article["labels"])
+            article["locations"] = []
+
+            for ids in article["labels"].values():
+                for location_id in ids:
+                    entity = connection.execute(
+                        """
+                        SELECT location_id, canonical_name, normalized_canonical_name, location_type, country_code, parent_location_id
+                        FROM location_entities
+                        WHERE location_id = ?
+                        """,
+                        (location_id,),
+                    ).fetchone()
+                    if entity is not None:
+                        article["locations"].append(dict(entity))
+
+            articles.append(article)
+
+        locations: dict[int, list[dict[str, Any]]] = defaultdict(list)
+        for article in articles:
+            for location in article["locations"]:
+                locations[location["canonical_name"]].append(article)
+
+    return articles, locations
 
 # eventually will need two datasets, non enabled for runatal enabled for midgard
 if __name__ == "__main__":
