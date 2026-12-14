@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 from db import LocationEntity, session_factory, FINAL_DB, LocationAlias
 from runatal_engine.models import RuneMatch
 from runatal_engine.runatal import normalize
-from skald_engine.skald import SkaldMatch
+from skald_engine.skald import SkaldMatch, Prediction
 
 
 @dataclass
@@ -12,6 +12,7 @@ class LocationNode:
     runatal_evidence: list[RuneMatch] = field(default_factory=list)
     skald_evidence: list[SkaldMatch] = field(default_factory=list)
     resolution_methods: set[str] = field(default_factory=set)
+    conflicts: list[SkaldMatch] = field(default_factory=list)
 
 SessionLocal = session_factory(FINAL_DB)
 
@@ -59,18 +60,28 @@ class Midgard:
                     current_id = nodes[start_id].entity.parent_location_id
                     seen: set[int] = set()
 
-                while current_id is not None and current_id not in seen:
-                    seen.add(current_id)
+                    while current_id is not None and current_id not in seen:
+                        seen.add(current_id)
 
-                    if current_id in nodes:
-                        current = nodes[current_id]
-                    else:
-                        entity = session.get(LocationEntity, current_id)
-                        if entity is None:
-                            break
-                        current = nodes.setdefault(current_id, LocationNode(entity=entity))
-                        current.resolution_methods.add("Ancestor")
-                    current_id = current.entity.parent_location_id
+                        if current_id in nodes:
+                            current = nodes[current_id]
+                        else:
+                            entity = session.get(LocationEntity, current_id)
+                            if entity is None:
+                                break
+                            current = nodes.setdefault(current_id, LocationNode(entity=entity))
+                            current.resolution_methods.add("Ancestor")
+                        current_id = current.entity.parent_location_id
+            for prd in predictions:
+                if prd.prediction.entity_type != "person":
+                    continue
+                for node in nodes.values():
+                    for match in node.runatal_evidence:
+                        if match.start < prd.stop and prd.start < match.stop:
+                            node.conflicts.append(prd)
+
+
+
 
             return nodes
                 # normalize?

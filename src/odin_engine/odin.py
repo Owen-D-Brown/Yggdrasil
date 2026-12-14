@@ -16,12 +16,18 @@ class Odin:
         for id, node in nodes.items():
             if "Ancestor" in node.resolution_methods:
                 continue
-            if node.runatal_evidence and not node.skald_evidence:
-                judgements.append(JudgedNode(False, node, ["skald disagrees"]))
+            if node.conflicts:
+                judgements.append(JudgedNode(False, node, [f"Skald person mismatch: {node.conflicts[0].prediction.name} -> {node.runatal_evidence[0].keyword}"]))
                 remaining.pop(id)
+                continue
+            if node.runatal_evidence and not node.skald_evidence:
+                judgements.append(JudgedNode(True, node, [" Warning - skald disagrees"]))
+                remaining.pop(id)
+                continue
             else:
                 judgements.append(JudgedNode(True, node, ["Agreement"]))
                 remaining.pop(id)
+                continue
 
         for verdict in judgements:
             if not verdict.judgement:

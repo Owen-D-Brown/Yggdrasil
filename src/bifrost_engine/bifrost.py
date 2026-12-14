@@ -80,6 +80,7 @@ def run(database: str | Path = DATABASE, limit: int | None = 100):
             labels: dict[str, list[int]] = {}
 
             for judgment in judgments or []:
+
                 if not judgment.judgement:
                     continue
 

@@ -22,7 +22,7 @@
             {% for a in location_articles %}
             <div class="card mb-3">
                 <div class="card-body">
-                    <h5 class="card-title">{{ a.title }}</h5>
+                    <a href="{{ a.url }}" class="card-title">{{ a.title }}</a>
                     <h6>License: {{ a.license }}</h6>
                     <h6>{{ a.credit_line }}</h6>
                 </div>
