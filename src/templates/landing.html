@@ -7,24 +7,29 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-rbsA2VBKQhggwzxH7pPCaAqO46MgnOM80zW1RWuH61DGLwZJEdK2Kadq2F9CUG65" crossorigin="anonymous">
 </head>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4" crossorigin="anonymous"></script>
-<body>
-<h1>Hello, world!</h1>
-{% for name, location_articles in locations.items() %}
-    <h2>
-        <button data-bs-toggle="collapse" data-bs-target="#location-{{ loop.index }}">
-            {{ name }}
-        </button>
-    </h2>
-    <div class="collapse" id="location-{{ loop.index }}">
-        {% for a in location_articles %}
-        <div class="card mb-3">
-            <div class="card-body">
-                <h5 class="card-title">{{ a.title }}</h5>
+<body class="bg-light">
+    <div class="container py-5">
+        <header class="mb-5">
+            <h1 class="display-5 fw-bold text-dark">Articles by Location</h1>
+        </header>
+        {% for name, location_articles in locations.items() %}
+        <h2>
+            <button data-bs-toggle="collapse" data-bs-target="#location-{{ loop.index }}">
+                {{ name }}
+            </button>
+        </h2>
+        <div class="collapse" id="location-{{ loop.index }}">
+            {% for a in location_articles %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">{{ a.title }}</h5>
+                    <h6>License: {{ a.license }}</h6>
+                    <h6>{{ a.credit_line }}</h6>
+                </div>
             </div>
+            {% endfor %}
         </div>
-        {% endfor %}
+    {% endfor %}
     </div>
-{% endfor %}
-
 </body>
 </html>
