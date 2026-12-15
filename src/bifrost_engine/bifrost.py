@@ -61,7 +61,7 @@ def load_articles(connection, limit: int | None = None):
             )
 
 
-def run(database: str | Path = DATABASE, limit: int | None = 100):
+def run(database: str | Path = DATABASE, limit: int | None = 25):
     runatal = Runatal()
     skald = Skald()
     midgard = Midgard()

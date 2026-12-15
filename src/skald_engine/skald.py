@@ -1,5 +1,3 @@
-"""BERT CoNLL-2003 entity extraction for Bifrost articles."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass
